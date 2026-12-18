@@ -1,7 +1,7 @@
 [plugin]
 id = "stream-companion"
 name = "Stream Companion"
-version = "0.1.2"
+version = "0.1.3"
 description = "Astra on your stream: reads Twitch, YouTube and VK Play Live chats and DonationAlerts donations, thanks donors and subscribers by voice and avatar, answers viewers who talk to her"
 author = "Taill"
 license = "MIT"
