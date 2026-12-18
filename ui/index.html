@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="http://astra-plugin.localhost/bridge/astra-bridge.js"></script>
+<title>Стрим</title>
+<style>
+/* Цвета — из темы Astra (мост ставит переменные и data-theme на <html>); после запятых — только
+   для страницы, открытой вне Astra. Страница рисуется поверх Astra (transparent): своего фона нет. */
+:root{font-family:Inter,"Segoe UI",sans-serif;
+  --text:var(--color-text,#e9ecf3);--muted:var(--color-text-muted,#8a93a8);
+  --card:var(--color-surface,#171b24);--raised:var(--color-surface-raised,#1d2230);--hover:var(--color-surface-hover,#20263a);
+  --line:var(--color-border-subtle,#ffffff14);--accent:var(--color-accent,#b18cff);
+  --on-accent:var(--color-text-on-accent,#111);--ok:var(--color-success,#2f9e6f);--ok-bg:var(--color-success-bg,#2f9e6f1a);
+  --bad:var(--color-danger,#e06a7e);--bad-bg:var(--color-danger-bg,#e06a7e14);
+  --warn:var(--color-warning,#d8b45a);--warn-bg:var(--color-warning-bg,#d8b45a14);--warn-border:var(--color-warning-border,#d8b45a40);
+  --field:var(--color-paper,#0b0e15);--toggle-off:var(--color-toggle-off,#ffffff1a);--knob:var(--color-knob,#cfd3de);--backdrop:var(--color-backdrop,#000a)}
+body{color-scheme:light dark}
+:root[data-theme="light"] body{color-scheme:light}
+:root[data-theme="dark"] body{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;background:transparent;color:var(--text);font-size:14px}
+.wrap{max-width:860px;margin:0 auto;padding:26px 24px 60px}
+h1{font-size:26px;margin:0;font-weight:800;letter-spacing:-.3px}
+h1 span{color:var(--accent)}
+.sub{color:var(--muted);margin:4px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--raised);color:var(--text);cursor:pointer;font-weight:600;font-size:13px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:transparent;color:var(--on-accent)}
+.btn.danger{color:var(--bad)}
+.btn.on{background:var(--bad);border-color:transparent;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.notice{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.5}
+.err{background:var(--bad-bg);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;white-space:pre-wrap}
+.okbox{background:var(--ok-bg);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+/* статус сверху */
+.conns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.conn{display:flex;align-items:center;gap:7px;background:var(--raised);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;max-width:100%}
+.conn small{color:var(--muted);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.dot.live{background:var(--ok)}
+.dot.connecting{background:var(--warn)}
+.dot.error{background:var(--bad)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}
+.stats b{font-size:18px;display:block}
+.next{margin-top:10px;font-size:12px;color:var(--muted)}
+/* плитки и окна */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;color:var(--text);font:inherit;min-height:96px}
+.tile:hover{background:var(--hover)}
+.tile .ti{font-size:22px}
+.tile .tn{font-weight:700}
+.tile .tt{font-size:12px;color:var(--muted)}
+.win{position:fixed;inset:0;background:var(--backdrop);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:10;overflow:auto}
+.win[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;width:min(640px,100%);padding:18px 20px 20px}
+.panel h2{margin:0;font-size:18px}
+.panel .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+label.sw{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+label.sw:first-of-type{border-top:0}
+label.sw>span:first-child{flex:1;min-width:0}
+label.sw input[type=checkbox]{display:none}
+.tg{width:38px;height:22px;border-radius:11px;background:var(--toggle-off);position:relative;flex:none;transition:.15s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--knob);transition:.15s}
+input:checked+.tg{background:var(--accent)}
+input:checked+.tg::after{left:19px;background:#fff}
+input[type=text],input[type=number],input[type=password],textarea{background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;max-width:100%;min-width:0}
+input[type=number]{width:96px}
+.field{display:block;width:100%;margin-top:6px}
+.plat{border-top:1px solid var(--line);padding:12px 0}
+.plat:first-of-type{border-top:0;padding-top:0}
+.log{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
+.li{background:var(--raised);border-radius:10px;padding:8px 10px;font-size:13px}
+.li .m{color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Astra <span>на стриме</span></h1>
+  <div class="sub">Донаты, подписки и рейды — голосом и анимацией; отвечает тем, кто пишет ей в чате.</div>
+
+  <div id="warns"></div>
+
+  <div class="card">
+    <div class="conns" id="conns"></div>
+    <div class="row" style="justify-content:space-between">
+      <div class="stats" id="stats"></div>
+      <div class="row">
+        <button class="btn" id="skip">Пропустить</button>
+        <button class="btn" id="mute">Тихий режим</button>
+      </div>
+    </div>
+    <div class="next" id="next"></div>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+</div>
+
+<div class="win" id="win" hidden><div class="panel"><div class="head"><h2 id="winTitle"></h2><button class="btn" id="winClose">Закрыть</button></div><div id="winBody"></div></div></div>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "stream-companion",
+  "version": "0.1.2",
+  "description": "Astra plugin: Twitch, YouTube, VK Play Live chats and DonationAlerts — voice and avatar reactions on stream",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "bun install --frozen-lockfile && esbuild src/index.ts --bundle --platform=node --format=cjs --outfile=dist/index.js",
+    "pretest": "esbuild src/index.ts --bundle --platform=node --format=cjs --external:astra-plugin-sdk --outfile=test/.build/index.cjs --log-level=warning && esbuild src/brain.ts --bundle --platform=node --format=cjs --external:astra-plugin-sdk --outfile=test/.build/brain.cjs --log-level=warning && esbuild src/twitch.ts --bundle --platform=node --format=cjs --external:astra-plugin-sdk --outfile=test/.build/twitch.cjs --log-level=warning && esbuild src/youtube.ts --bundle --platform=node --format=cjs --external:astra-plugin-sdk --outfile=test/.build/youtube.cjs --log-level=warning && esbuild src/vk.ts --bundle --platform=node --format=cjs --external:astra-plugin-sdk --outfile=test/.build/vk.cjs --log-level=warning && esbuild src/donationalerts.ts --bundle --platform=node --format=cjs --external:astra-plugin-sdk --outfile=test/.build/donationalerts.cjs --log-level=warning && esbuild src/numbers.ts --bundle --platform=node --format=cjs --outfile=test/.build/numbers.cjs --log-level=warning && esbuild src/speech.ts --bundle --platform=node --format=cjs --outfile=test/.build/speech.cjs --log-level=warning",
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "astra-plugin-sdk": "^0.7.0",
+    "@grpc/grpc-js": "^1.10.0",
+    "@grpc/proto-loader": "^0.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.4.0"
+  },
+  "author": "Taill",
+  "license": "MIT",
+  "private": true
+}

@@ -1,0 +1,36 @@
+[plugin]
+id = "stream-companion"
+name = "Stream Companion"
+version = "0.1.2"
+description = "Astra on your stream: reads Twitch, YouTube and VK Play Live chats and DonationAlerts donations, thanks donors and subscribers by voice and avatar, answers viewers who talk to her"
+author = "Taill"
+license = "MIT"
+icon = "icon.svg"
+call_timeout_secs = 60
+
+[entry]
+command = "node"
+args = ["dist/index.js"]
+runtimes = ["node"]
+
+[capabilities]
+tools = true
+triggers = true
+ui_contributions = true
+
+[platform]
+os = ["windows"]
+arch = []
+
+[config]
+schema = """
+{"type":"object","properties":{}}
+"""
+
+[bundle]
+schema = "astra.bundle/2"
+target = "noarch"
+
+[permissions]
+fire_trigger = { reason = "Says thanks for donations and subs and plays avatar reactions through two Astra commands the plugin page creates." }
+send_chat_message = { reason = "Passes viewers' messages addressed to Astra to her AI so she can answer them aloud on stream." }
