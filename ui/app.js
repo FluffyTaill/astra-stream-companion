@@ -24,7 +24,7 @@ const WINDOWS = {
     <div class="row" style="margin-top:10px"><button class="btn" onclick="reconnect()">Переподключиться</button></div>
     <div class="muted" style="margin-top:10px">YouTube, VK и DonationAlerts подключаются неофициальными способами — так же, как их читают сайты и виджеты. Если площадка что-то поменяет, здесь будет видна ошибка, и плагин нужно будет обновить.</div>` },
   donations: { icon: "💸", name: "Донаты", tip: "озвучка, пороги, танец", body: () => `
-    ${sw("donations.speak", "Озвучивать донаты", "DonationAlerts, суперчаты YouTube, биты Twitch")}
+    ${sw("donations.aloud", "Озвучивать донаты", "DonationAlerts, суперчаты YouTube, биты Twitch")}
     ${sw("donations.readMessage", "Читать сообщение доната")}
     ${num("donations.minRub", "Не озвучивать донаты меньше, ₽", 0, 1000000, "валюты и биты пересчитываются примерно")}
     ${num("donations.bigRub", "Крупный донат от, ₽ — Astra танцует", 0, 10000000, "0 — не танцевать")}

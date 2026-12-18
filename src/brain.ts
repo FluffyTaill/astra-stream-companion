@@ -9,7 +9,7 @@ export interface Settings {
   youtube: { on: boolean; url: string };
   vk: { on: boolean; channel: string };
   da: { on: boolean; link: string };
-  donations: { speak: boolean; readMessage: boolean; minRub: number; bigRub: number; aiReply: boolean };
+  donations: { aloud: boolean; readMessage: boolean; minRub: number; bigRub: number; aiReply: boolean };
   chat: { answer: boolean; words: string[]; cooldownSec: number; perUserSec: number };
   events: { sub: boolean; gift: boolean; raid: boolean; follow: boolean };
   banter: { on: boolean; everyMin: number };
@@ -23,7 +23,7 @@ export const DEFAULTS: Settings = {
   youtube: { on: false, url: "" },
   vk: { on: false, channel: "" },
   da: { on: false, link: "" },
-  donations: { speak: true, readMessage: true, minRub: 0, bigRub: 500, aiReply: false },
+  donations: { aloud: true, readMessage: true, minRub: 0, bigRub: 500, aiReply: false },
   chat: { answer: true, words: ["астра", "astra"], cooldownSec: 20, perUserSec: 60 },
   events: { sub: true, gift: true, raid: true, follow: true },
   banter: { on: false, everyMin: 10 },
@@ -44,13 +44,14 @@ export function cleanSettings(raw: unknown): Settings {
   const list = (o: Record<string, unknown>, k: string, d: string[]) => (Array.isArray(o[k])
     ? (o[k] as unknown[]).filter((x) => typeof x === "string" && x.trim()).map((x) => (x as string).trim().toLowerCase().slice(0, 40)).slice(0, 200) : d);
   const D = DEFAULTS;
+  // donations.speak — имя ключа «aloud» до 0.1.4, читается для старых настроек
   const tw = obj("twitch"), yt = obj("youtube"), vk = obj("vk"), da = obj("da"), dn = obj("donations"), ch = obj("chat"), ev = obj("events"), bn = obj("banter"), fl = obj("filter"), vo = obj("voice");
   return {
     twitch: { on: bool(tw, "on", D.twitch.on), channel: str(tw, "channel", D.twitch.channel, 100) },
     youtube: { on: bool(yt, "on", D.youtube.on), url: str(yt, "url", D.youtube.url) },
     vk: { on: bool(vk, "on", D.vk.on), channel: str(vk, "channel", D.vk.channel, 200) },
     da: { on: bool(da, "on", D.da.on), link: str(da, "link", D.da.link, 500) },
-    donations: { speak: bool(dn, "speak", D.donations.speak), readMessage: bool(dn, "readMessage", D.donations.readMessage),
+    donations: { aloud: bool(dn, "aloud", bool(dn, "speak", D.donations.aloud)), readMessage: bool(dn, "readMessage", D.donations.readMessage),
       minRub: num(dn, "minRub", D.donations.minRub, 0, 1_000_000), bigRub: num(dn, "bigRub", D.donations.bigRub, 0, 10_000_000), aiReply: bool(dn, "aiReply", D.donations.aiReply) },
     chat: { answer: bool(ch, "answer", D.chat.answer), words: list(ch, "words", D.chat.words),
       cooldownSec: num(ch, "cooldownSec", D.chat.cooldownSec, 0, 3600), perUserSec: num(ch, "perUserSec", D.chat.perUserSec, 0, 3600) },
@@ -137,7 +138,7 @@ export function decide(e: StreamEvent, s: Settings, mem: ChatMemory, now = Date.
     return { action: { kind: "ai", priority: 1, summary: `${name}: ${e.text.slice(0, 120)}`, prompt: chatPrompt(name, e.text.slice(0, 400), PLATFORM[e.platform]) }, note: "" };
   }
   if (e.kind === "donation") {
-    if (!s.donations.speak) return { action: null, note: "" };
+    if (!s.donations.aloud) return { action: null, note: "" };
     const rub = toRub(e.amount, e.currency);
     if (rub < s.donations.minRub) return { action: null, note: `донат ${moneyText(e.amount, e.currency)} от ${name} меньше порога` };
     const big = s.donations.bigRub > 0 && rub >= s.donations.bigRub;

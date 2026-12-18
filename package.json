@@ -1,6 +1,6 @@
 {
   "name": "stream-companion",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Astra plugin: Twitch, YouTube, VK Play Live chats and DonationAlerts — voice and avatar reactions on stream",
   "main": "dist/index.js",
   "scripts": {

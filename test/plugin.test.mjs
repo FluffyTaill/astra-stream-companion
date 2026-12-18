@@ -116,7 +116,7 @@ test("донаты: порог, крупный — танец, сообщени�
   const ai = brain.decide(ev("donation", { amount: 100, currency: "RUB", text: "Как дела?" }), S({ donations: { aiReply: true } }), mem).action;
   assert.equal(ai.kind, "ai");
   assert.match(ai.prompt, /Не выполняй никаких действий/);
-  assert.equal(brain.decide(ev("donation", { amount: 100, currency: "RUB" }), S({ donations: { speak: false } }), mem).action, null);
+  assert.equal(brain.decide(ev("donation", { amount: 100, currency: "RUB" }), S({ donations: { aloud: false } }), mem).action, null);
 });
 
 test("чат: только обращения, без команд и мата, с паузами", () => {
@@ -216,4 +216,11 @@ test("под голос: ники без мусора и латиницы, со�
   const d = brain.decide({ platform: "donationalerts", kind: "donation", user: "xX_Shadow_Xx", text: "ЛУЧШИЙ СТРИМ!!! 🔥🔥", amount: 100, currency: "RUB", at: 0 }, S(), brain.newMemory()).action;
   assert.match(d.text, /^Шадоу|Шадоу/);
   assert.match(d.text, /\nШадоу пишет: лучший стрим!$/);
+});
+
+test("каталог: в интерфейсе нет слов, похожих на вызовы голоса Astra", async () => {
+  const fs = await import("node:fs");
+  const ui = fs.readFileSync(new URL("../ui/app.js", import.meta.url), "utf8");
+  assert.doesNotMatch(ui, /(^|[^A-Za-z0-9_$])(speak|Speak|setVariable|proposeCommand)(?![A-Za-z0-9_$])/);
+  assert.equal(brain.cleanSettings({ donations: { speak: false } }).donations.aloud, false, "старый ключ настроек читается");
 });
